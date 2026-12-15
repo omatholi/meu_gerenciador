@@ -4,7 +4,7 @@ import 'package:meu_gerenciador/services/gerenciador_financeiro.dart';
 import 'package:meu_gerenciador/utils/entrada.dart';
 import 'package:meu_gerenciador/utils/formatacao.dart';
 
-void main() {
+Future<void> main() async {
   final gerenciador = GerenciadorFinanceiro();
 
   print('=================================');
@@ -40,7 +40,7 @@ void main() {
         case '5':
           remover(gerenciador);
         case '6':
-          print('Resumo (em construção)');
+          await mostrarResumo(gerenciador);
         case '0':
           executando = false;
         default:
@@ -178,4 +178,38 @@ void remover(GerenciadorFinanceiro gerenciador) {
 
   final removida = gerenciador.remover(id);
   print('🗑 Removida: ${removida.descricao} (${formatarReais(removida.valor)})');
+  print('Novo saldo: ${formatarReais(gerenciador.saldo)}');
+}
+
+/// Carrega o resumo de forma assíncrona e mostra na tela.
+Future<void> mostrarResumo(GerenciadorFinanceiro gerenciador) async {
+  print('⏳ Carregando resumo financeiro...');
+
+  final resumo = await gerenciador.carregarResumo();
+
+  print('');
+  print('========== 📊 RESUMO FINANCEIRO ==========');
+  print('Total de receitas: ${formatarReais(resumo.totalReceitas)}');
+  print('Total de despesas: ${formatarReais(resumo.totalDespesas)}');
+  print('Saldo:             ${formatarReais(resumo.saldo)}');
+  if (resumo.saldo < 0) {
+    print('⚠ Atenção: seu saldo está negativo!');
+  }
+
+  print('------------------------------------------');
+  print('Gastos por categoria:');
+
+  if (resumo.gastosPorCategoria.isEmpty) {
+    print('  Nenhuma despesa cadastrada.');
+    return;
+  }
+
+  // Percorre o Map: cada entrada tem uma chave (categoria) e um valor (total).
+  resumo.gastosPorCategoria.forEach((categoria, total) {
+    final percentual = total / resumo.totalDespesas * 100;
+    final barra = '█' * (percentual / 5).round();
+    print('  ${cortar(categoria, 13).padRight(15)}'
+        '${formatarReais(total).padLeft(14)}'
+        '  ${percentual.toStringAsFixed(1).padLeft(5)}% $barra');
+  });
 }

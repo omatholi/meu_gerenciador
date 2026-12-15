@@ -1,5 +1,6 @@
 import '../exceptions/excecoes.dart';
 import '../models/movimentacao.dart';
+import '../models/resumo_financeiro.dart';
 
 /// Serviço com as regras financeiras do sistema.
 class GerenciadorFinanceiro {
@@ -89,5 +90,57 @@ class GerenciadorFinanceiro {
       throw MovimentacaoNaoEncontradaException(id);
     }
     return _movimentacoes.removeAt(posicao);
+  }
+
+  // ---------- NOVO NO PASSO 9 ----------
+
+  /// Soma de todas as receitas.
+  double get totalReceitas {
+    double soma = 0;
+    for (final m in _movimentacoes) {
+      if (m.ehReceita) {
+        soma += m.valor;
+      }
+    }
+    return soma;
+  }
+
+  /// Soma de todas as despesas.
+  double get totalDespesas {
+    double soma = 0;
+    for (final m in _movimentacoes) {
+      if (m.ehDespesa) {
+        soma += m.valor;
+      }
+    }
+    return soma;
+  }
+
+  /// Receitas menos despesas (pode ser negativo).
+  double get saldo => totalReceitas - totalDespesas;
+
+  /// Agrupa as despesas por categoria usando um Map.
+  Map<String, double> gastosPorCategoria() {
+    final gastos = <String, double>{};
+
+    for (final m in _movimentacoes) {
+      if (m.ehDespesa) {
+        // Se a categoria já existe no Map, soma; se não, começa do zero.
+        gastos[m.categoria] = (gastos[m.categoria] ?? 0) + m.valor;
+      }
+    }
+
+    return gastos;
+  }
+
+  /// Simula uma consulta demorada, como se os dados viessem de um servidor.
+  Future<ResumoFinanceiro> carregarResumo() async {
+    await Future.delayed(const Duration(seconds: 2));
+
+    return ResumoFinanceiro(
+      totalReceitas: totalReceitas,
+      totalDespesas: totalDespesas,
+      gastosPorCategoria: gastosPorCategoria(),
+    );
   }
 }
