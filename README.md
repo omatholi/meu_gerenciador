@@ -69,8 +69,4 @@ dart run
 
 ## Uso de Inteligência Artificial
 
-**Como ajudou:** utilizamos o Claude (IA da Anthropic) como um guia passo a passo. Ele sugeriu a organização das pastas, explicou cada conceito (classes, List, Map, async/await, try/catch) e forneceu exemplos de código para cada etapa. Também ajudou a entender e corrigir erros que apareceram durante o desenvolvimento, como problemas de import e de nomes de pastas.
-
-**O que adaptamos:** escolhemos o nome do sistema e as mensagens do menu, construímos o projeto em etapas (um commit por funcionalidade) e dividimos as partes entre os integrantes.
-
-**Como verificamos:** depois de cada etapa, rodamos `dart analyze` para conferir se havia erros e executamos o programa com `dart run`, testando cadastro, listagem, filtros, remoção, resumo e entradas inválidas (letras no valor, valores negativos ou zero, campos vazios, opções e IDs que não existem). Também conferimos manualmente se o saldo e os gastos por categoria batiam com os valores cadastrados.
+Usamos o Claude como apoio durante o desenvolvimento, para tirar dúvidas, entender os conceitos e corrigir erros, seguindo um passo a passo. Adaptamos o nome do sistema e as mensagens do menu e construímos o projeto em etapas. Para verificar, rodamos `dart analyze` e testamos o programa várias vezes no terminal, inclusive com entradas erradas.
