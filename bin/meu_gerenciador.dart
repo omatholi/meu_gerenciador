@@ -36,7 +36,7 @@ void main() {
         case '3':
           listar(gerenciador.movimentacoes);
         case '4':
-          print('Filtrar (em construção)');
+          filtrar(gerenciador);
         case '5':
           print('Remover (em construção)');
         case '6':
@@ -104,4 +104,47 @@ void listar(List<Movimentacao> lista) {
 
   print('-' * 67);
   print('Total: ${lista.length} movimentação(ões)');
+}
+
+/// Filtra as movimentações por tipo ou por categoria.
+void filtrar(GerenciadorFinanceiro gerenciador) {
+  if (gerenciador.estaVazio) {
+    print('Nenhuma movimentação cadastrada ainda.');
+    return;
+  }
+
+  print('--- Filtrar por ---');
+  print('1 - Tipo (receita ou despesa)');
+  print('2 - Categoria');
+  final escolha = lerTexto('Escolha: ');
+
+  if (escolha == '1') {
+    print('1 - Receitas');
+    print('2 - Despesas');
+    final tipo = lerTexto('Escolha o tipo: ');
+
+    if (tipo == '1') {
+      listar(gerenciador.filtrarPorTipo(TipoMovimentacao.receita));
+    } else if (tipo == '2') {
+      listar(gerenciador.filtrarPorTipo(TipoMovimentacao.despesa));
+    } else {
+      throw EntradaInvalidaException('Tipo inválido. Digite 1 ou 2.');
+    }
+  } else if (escolha == '2') {
+    final categorias = gerenciador.categoriasCadastradas();
+
+    print('Categorias cadastradas:');
+    for (var i = 0; i < categorias.length; i++) {
+      print('  ${i + 1} - ${categorias[i]}');
+    }
+
+    final numero = int.tryParse(lerTexto('Escolha a categoria: '));
+    if (numero == null || numero < 1 || numero > categorias.length) {
+      throw EntradaInvalidaException('Categoria inválida.');
+    }
+
+    listar(gerenciador.filtrarPorCategoria(categorias[numero - 1]));
+  } else {
+    throw EntradaInvalidaException('Opção de filtro inválida.');
+  }
 }
