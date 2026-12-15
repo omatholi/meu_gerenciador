@@ -1,6 +1,11 @@
 import 'dart:io';
 
+import 'package:meu_gerenciador/models/movimentacao.dart';
+import 'package:meu_gerenciador/services/gerenciador_financeiro.dart';
+
 void main() {
+  final gerenciador = GerenciadorFinanceiro();
+
   print('=================================');
   print('        💰 MEU BOLSO 💰');
   print('=================================');
@@ -24,11 +29,12 @@ void main() {
 
     switch (opcao) {
       case '1':
-        print('Cadastrar receita (em construção)');
+        cadastrar(gerenciador, TipoMovimentacao.receita);
       case '2':
-        print('Cadastrar despesa (em construção)');
+        cadastrar(gerenciador, TipoMovimentacao.despesa);
       case '3':
-        print('Listar (em construção)');
+        // Temporário: só para conferir se o cadastro está funcionando.
+        print('Movimentações cadastradas: ${gerenciador.movimentacoes.length}');
       case '4':
         print('Filtrar (em construção)');
       case '5':
@@ -43,4 +49,29 @@ void main() {
   }
 
   print('Até logo! 👋');
+}
+
+/// Pergunta os dados e cadastra uma receita ou despesa.
+void cadastrar(GerenciadorFinanceiro gerenciador, TipoMovimentacao tipo) {
+  final nomeTipo = tipo == TipoMovimentacao.receita ? 'receita' : 'despesa';
+  print('--- Nova $nomeTipo ---');
+
+  stdout.write('Descrição: ');
+  final descricao = stdin.readLineSync() ?? '';
+
+  stdout.write('Valor: ');
+  final textoValor = (stdin.readLineSync() ?? '').replaceAll(',', '.');
+  final valor = double.parse(textoValor);
+
+  stdout.write('Categoria: ');
+  final categoria = stdin.readLineSync() ?? '';
+
+  final nova = gerenciador.adicionar(
+    descricao: descricao,
+    valor: valor,
+    tipo: tipo,
+    categoria: categoria,
+  );
+
+  print('✅ ${nova.tipoTexto} cadastrada com o ID ${nova.id}!');
 }
