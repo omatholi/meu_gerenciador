@@ -38,7 +38,7 @@ void main() {
         case '4':
           filtrar(gerenciador);
         case '5':
-          print('Remover (em construção)');
+          remover(gerenciador);
         case '6':
           print('Resumo (em construção)');
         case '0':
@@ -48,6 +48,9 @@ void main() {
       }
     } on EntradaInvalidaException catch (erro) {
       // Erros de validação que nós mesmos lançamos.
+      print('⚠ $erro');
+    } on MovimentacaoNaoEncontradaException catch (erro) {
+      // ID que não existe.
       print('⚠ $erro');
     } catch (erro) {
       // Qualquer outro erro: avisa, mas não fecha o programa.
@@ -138,7 +141,7 @@ void filtrar(GerenciadorFinanceiro gerenciador) {
       print('  ${i + 1} - ${categorias[i]}');
     }
 
-    final numero = int.tryParse(lerTexto('Escolha a categoria: '));
+    final numero = lerInteiro('Escolha a categoria: ');
     if (numero == null || numero < 1 || numero > categorias.length) {
       throw EntradaInvalidaException('Categoria inválida.');
     }
@@ -147,4 +150,32 @@ void filtrar(GerenciadorFinanceiro gerenciador) {
   } else {
     throw EntradaInvalidaException('Opção de filtro inválida.');
   }
+}
+
+/// Mostra a lista, pede um ID e remove depois de confirmar.
+void remover(GerenciadorFinanceiro gerenciador) {
+  if (gerenciador.estaVazio) {
+    print('Nenhuma movimentação para remover.');
+    return;
+  }
+
+  listar(gerenciador.movimentacoes);
+
+  final id = lerInteiro('Digite o ID da movimentação que deseja remover: ');
+  if (id == null) {
+    throw EntradaInvalidaException('O ID precisa ser um número inteiro.');
+  }
+
+  // Confere antes de pedir confirmação, para não perguntar à toa.
+  if (!gerenciador.existe(id)) {
+    throw MovimentacaoNaoEncontradaException(id);
+  }
+
+  if (!confirmar('Tem certeza que deseja remover o ID $id?')) {
+    print('Remoção cancelada.');
+    return;
+  }
+
+  final removida = gerenciador.remover(id);
+  print('🗑 Removida: ${removida.descricao} (${formatarReais(removida.valor)})');
 }

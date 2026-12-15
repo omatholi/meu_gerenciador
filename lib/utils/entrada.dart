@@ -57,3 +57,14 @@ double lerValor(String pergunta) {
     }
   }
 }
+
+/// Lê um número inteiro. Devolve null se a pessoa não digitar um número.
+int? lerInteiro(String pergunta) {
+  return int.tryParse(lerTexto(pergunta));
+}
+
+/// Pergunta de sim ou não. Só "s" ou "sim" contam como sim.
+bool confirmar(String pergunta) {
+  final resposta = lerTexto('$pergunta (s/n): ').toLowerCase();
+  return resposta == 's' || resposta == 'sim';
+}

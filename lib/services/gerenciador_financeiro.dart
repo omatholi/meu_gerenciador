@@ -77,4 +77,17 @@ class GerenciadorFinanceiro {
     categorias.sort();
     return categorias;
   }
+
+  /// Diz se existe uma movimentação com esse ID.
+  bool existe(int id) => _movimentacoes.any((m) => m.id == id);
+
+  /// Remove pelo ID e devolve a movimentação removida.
+  /// Lança exceção se o ID não existir.
+  Movimentacao remover(int id) {
+    final posicao = _movimentacoes.indexWhere((m) => m.id == id);
+    if (posicao == -1) {
+      throw MovimentacaoNaoEncontradaException(id);
+    }
+    return _movimentacoes.removeAt(posicao);
+  }
 }
